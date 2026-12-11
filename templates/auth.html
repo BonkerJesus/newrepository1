@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ 'Create account' if mode == 'register' else 'Sign in' }} — Bonks Hues</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@500&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-page">
+  <main class="auth-shell">
+    <a class="brand auth-brand" href="{{ url_for('index') }}">
+      <span class="brand-mark"><i></i><i></i><i></i></span>
+      <span>bonks hues</span>
+    </a>
+
+    <section class="auth-card">
+      <p class="eyebrow"><span></span>{{ 'New account' if mode == 'register' else 'Welcome back' }}</p>
+      <h2>{{ 'Create your account' if mode == 'register' else 'Sign in' }}</h2>
+
+      {% if error %}<div class="auth-error">{{ error }}</div>{% endif %}
+
+      <form method="post" action="{{ url_for('register') if mode == 'register' else url_for('login') }}">
+        <label>
+          <span>Username</span>
+          <input name="username" autocomplete="username" minlength="3" maxlength="24" required>
+        </label>
+        <label>
+          <span>Password</span>
+          <input name="password" type="password" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}" minlength="6" required>
+        </label>
+        <button class="auth-submit" type="submit">{{ 'Create account' if mode == 'register' else 'Sign in' }} <b>→</b></button>
+      </form>
+
+      <p class="auth-switch">
+        {% if mode == 'register' %}
+          Already have an account? <a href="{{ url_for('auth', mode='login') }}">Sign in</a>
+        {% else %}
+          New to Bonks Hues? <a href="{{ url_for('auth', mode='register') }}">Create an account</a>
+        {% endif %}
+      </p>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.DS_Store
+bonks_hues.db
+static/uploads/
+*.db
+*.db-journal

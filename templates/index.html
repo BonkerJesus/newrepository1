@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bonks Hues — Color Palette Generator</title>
+  <meta name="description" content="Extract, study, and export beautiful color palettes from any image.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav class="topbar">
+    <a class="brand" href="#" aria-label="Bonks Hues home">
+      <span class="brand-mark"><i></i><i></i><i></i></span>
+      <span>bonks hues</span>
+    </a>
+    <div class="nav-actions">
+      <button class="icon-button" id="themeButton" type="button" aria-label="Toggle theme">◐</button>
+      {% if username %}
+        <span class="account-name">{{ username }}</span>
+        <button class="account-button" id="savePaletteButton" type="button" disabled>Save</button>
+        <button class="account-button" id="libraryButton" type="button">My library</button>
+        <a class="account-button" href="{{ url_for('logout') }}">Log out</a>
+      {% else %}
+        <a class="account-button account-signin" href="{{ url_for('auth', mode='login') }}">Sign in</a>
+        <a class="account-button account-primary" href="{{ url_for('auth', mode='register') }}">Sign up</a>
+      {% endif %}
+      <button class="export-button" id="exportButton" type="button" disabled>Export palette <span>↗</span></button>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> Image intelligence</p>
+        <h1>Find the colors<br>inside <em>anything.</em></h1>
+      </div>
+      <p class="hero-description">Upload an image to extract its palette, understand its color balance, and build beautiful gradients for video, design, and art.</p>
+    </section>
+
+    <section class="studio">
+      <aside class="image-column">
+        <div class="control-heading">
+          <span>01</span>
+          <h2>Original image</h2>
+        </div>
+
+        <div class="dropzone image-dropzone" id="dropzone">
+          <input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+          <div class="dropzone-empty" id="dropzoneEmpty">
+            <div class="upload-icon">↑</div>
+            <strong>Drop image here</strong>
+            <span>or click to browse</span>
+            <small>PNG, JPG or WEBP</small>
+          </div>
+          <div class="preview-wrap" id="previewWrap" hidden>
+            <img id="previewImage" alt="Uploaded image preview">
+            <button class="replace-button" type="button">Replace</button>
+          </div>
+        </div>
+        <p class="image-meta" id="imageMeta" hidden></p>
+
+        <section class="universal-eyedrop-section">
+          <div class="universal-eyedrop-header">
+            <div>
+              <span>Universal eyedrop</span>
+              <small id="universalColorValue">Pick across images</small>
+            </div>
+            <button class="eyedropper-button" id="universalEyedropperButton" type="button" aria-label="Universal eyedropper (X)" title="Universal eyedrop (X)" disabled>
+              <span>⌾</span>
+            </button>
+          </div>
+          <div class="universal-picked-list" id="universalPickedColorsList">
+            <p>Use X and select colors from any picture.</p>
+          </div>
+          <button class="universal-clear-button" id="clearUniversalColors" type="button">Clear universal colors</button>
+        </section>
+      </aside>
+
+      <div class="right-column">
+        <aside class="controls">
+          <div class="control-heading palette-heading">
+            <span>02</span>
+            <h2>Palette size</h2>
+          </div>
+          <div class="range-row">
+            <input id="colorCount" type="range" min="3" max="24" value="6">
+            <output id="countOutput" for="colorCount">06</output>
+          </div>
+
+          <div class="custom-color-row">
+            <div>
+              <span>Eyedropper</span>
+              <output id="customColorValue">Select from image</output>
+            </div>
+            <button class="eyedropper-button" id="eyedropperButton" type="button" aria-label="Pick a color from the image (Z)" title="Pick a color (Z)" disabled>
+              <span>⌾</span>
+            </button>
+          </div>
+
+          <button class="analyze-button" id="analyzeButton" type="button" disabled>
+            <span>Analyze image</span><b>→</b>
+          </button>
+        </aside>
+
+        <div class="results">
+          <div class="results-top">
+            <div class="control-heading">
+              <span>03</span>
+              <h2>Your palette</h2>
+            </div>
+            <div class="status" id="status"><i></i> Ready</div>
+          </div>
+
+          <div class="empty-state" id="emptyState">
+            <div class="empty-orbit"><div></div><span></span></div>
+            <h3>Your colors live here</h3>
+            <p>Upload an image to reveal its complete palette.</p>
+          </div>
+
+          <div class="palette-view" id="paletteView" hidden>
+            <div class="palette-strip-panel">
+              <header><span>Extracted palette</span></header>
+              <div class="palette-strip" id="paletteStrip"></div>
+            </div>
+
+            <div class="color-list" id="colorList"></div>
+
+            <div class="insights-grid">
+              <article class="insight-card">
+                <header><span>Composition</span><b id="dominantHue">—</b></header>
+                <div class="bar-track" id="hueBars"></div>
+              </article>
+              <article class="insight-card">
+                <header><span>Temperature</span><b id="temperatureLabel">—</b></header>
+                <div class="temperature-bar"><i id="warmBar"></i><i id="coolBar"></i></div>
+                <div class="temperature-labels"><span>Warm</span><span>Cool</span></div>
+              </article>
+              <article class="insight-card">
+                <header><span>Value</span><b id="contrastHint">—</b></header>
+                <div class="value-bars" id="valueBars"></div>
+              </article>
+              <article class="gradient-card">
+                <header><span>Suggested gradient</span><button id="copyGradient" type="button">Copy CSS</button></header>
+                <div class="gradient-preview" id="gradientPreview"></div>
+                <code id="gradientCode"></code>
+              </article>
+              <article class="picked-colors-card">
+                <header><span>Picked colors</span><button id="clearPickedColors" type="button">Clear</button></header>
+                <div class="picked-colors-list" id="pickedColorsList">
+                  <p>Use the eyedropper on the image to add colors.</p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Copied to clipboard</div>
+
+  <dialog class="library-dialog" id="libraryDialog">
+    <div class="library-header">
+      <div>
+        <p class="eyebrow"><span></span> Your account</p>
+        <h2>Saved palettes</h2>
+      </div>
+      <button class="icon-button" id="closeLibraryButton" type="button" aria-label="Close library">×</button>
+    </div>
+    <div class="library-grid" id="libraryGrid"></div>
+  </dialog>
+
+  <dialog class="save-dialog" id="saveDialog">
+    <form method="dialog" class="save-form">
+      <p class="eyebrow"><span></span> Save palette</p>
+      <h2>Name this palette</h2>
+      <input id="paletteNameInput" name="name" maxlength="80" placeholder="My palette" required>
+      <div class="save-actions">
+        <button class="account-button" id="cancelSaveButton" value="cancel">Cancel</button>
+        <button class="account-button account-primary" id="confirmSaveButton" value="save">Save palette</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="font-switcher">
+    <span>Website font</span>
+    <button class="font-option active" type="button" data-font="current">Manrope</button>
+    <button class="font-option" type="button" data-font="minecraft">Minecraft</button>
+  </div>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
